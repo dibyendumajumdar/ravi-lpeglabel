@@ -1,4 +1,4 @@
--- $Id: re.lua,v 1.44 2013/03/26 20:11:40 roberto Exp $
+-- $Id: re.lua $
 
 -- imported functions and modules
 local tonumber, type, print, error = tonumber, type, print, error
@@ -56,8 +56,6 @@ local errinfo = {
 
   ExpNameOrLab = "expected a name or label after '%' (no space)",
 
-  ExpItem = "expected at least one item after '[' or '^'",
-
   MisClose1 = "missing closing ')'",
   MisClose2 = "missing closing ':}'",
   MisClose3 = "missing closing '~}'",
@@ -67,7 +65,7 @@ local errinfo = {
   MisClose6 = "missing closing '>'",
   MisClose7 = "missing closing '}'",  -- for the labels
 
-  MisClose8 = "missing closing ']'",
+  MisClose8 = "missing closing ']' or empty char class",
 
   MisTerm1 = "missing terminating single quote",
   MisTerm2 = "missing terminating double quote",
@@ -126,15 +124,6 @@ updatelocale()
 local I = m.P(function (s,i) print(i, s:sub(1, i-1)); return i end)
 
 
-local function getdef (id, defs)
-  local c = defs and defs[id]
-  if not c then
-    error("undefined name: " .. id)
-  end
-  return c
-end
-
-
 local function mult (p, n)
   local np = mm.P(true)
   while n >= 1 do
@@ -161,10 +150,24 @@ local arrow = S * "<-"
 -- a defined name only have meaning in a given environment
 local Def = name * m.Carg(1)
 
+
+local function getdef (id, defs)
+  local c = defs and defs[id]
+  if not c then error("undefined name: " .. id) end
+  return c
+end
+
+-- match a name and return a group of its corresponding definition
+-- and 'f' (to be folded in 'Suffix')
+local function defwithfunc (f)
+  return m.Cg(Def / getdef * m.Cc(f))
+end
+
+
 local num = m.C(m.R"09"^1) * S / tonumber
 
-local String = "'" * m.C((any - "'" - m.P"\n")^0) * expect("'", "MisTerm1")
-             + '"' * m.C((any - '"' - m.P"\n")^0) * expect('"', "MisTerm2")
+local String = "'" * m.C((any - "'")^0) * expect("'", "MisTerm1")
+             + '"' * m.C((any - '"')^0) * expect('"', "MisTerm2")
 
 
 local defined = "%" * Def / function (c,Defs)
@@ -177,12 +180,12 @@ end
 
 local Range = m.Cs(any * (m.P"-"/"") * (any - "]")) / mm.R
 
-local item = defined + Range + m.C(any - m.P"\n")
+local item = (defined + Range + m.C(any)) / m.P
 
 local Class =
     "["
   * (m.C(m.P"^"^-1))    -- optional complement symbol
-  * m.Cf(expect(item, "ExpItem") * (item - "]")^0, mt.__add)
+  * m.Cf(item * (item - "]")^0, mt.__add)
     / function (c, p) return c == "^" and any - p or p end
   * expect("]", "MisClose8")
 
@@ -224,12 +227,13 @@ local exp = m.P{ "Exp",
                           "ExpNumName")
                 + "->" * expect(S * ( m.Cg((String + num) * m.Cc(mt.__div))
                                     + m.P"{}" * m.Cc(nil, m.Ct)
-                                    + m.Cg(Def / getdef * m.Cc(mt.__div))
+                                    + defwithfunc(mt.__div)
                                     ),
                            "ExpCap")
-                + "=>" * expect(S * m.Cg(Def / getdef * m.Cc(m.Cmt)),
+                + "=>" * expect(S * defwithfunc(m.Cmt),
                            "ExpName1")
-                )
+                + "~>" * S * defwithfunc(m.Cf)
+                ) --* S
           )^0, function (a,b,f) if f == "lab" then return a + mm.T(b) else return f(a,b) end end );
   Primary = "(" * expect(m.V"Exp", "ExpPatt4") * expect(S * ")", "MisClose1")
           + String / mm.P
@@ -279,8 +283,7 @@ end
 local function calcline (s, i)
   if i == 1 then return 1, 1 end
   local rest, line = s:sub(1,i):gsub("[^\n]*\n", "")
-  local col = #rest
-  return 1 + line, col ~= 0 and col or 1
+  return 1 + line, #rest + 1
 end
 
 

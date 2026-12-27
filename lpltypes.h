@@ -1,17 +1,13 @@
 /*
-** $Id: lptypes.h,v 1.16 2017/01/13 13:33:17 roberto Exp $
+** $Id: lpltypes.h $
 ** LPeg - PEG pattern matching for Lua
-** Copyright 2007-2017, Lua.org & PUC-Rio  (see 'lpeg.html' for license)
+** Copyright 2007-2019, Lua.org & PUC-Rio  (see 'lpeg.html' for license)
 ** written by Roberto Ierusalimschy
 */
 
-#if !defined(lptypes_h)
-#define lptypes_h
+#if !defined(lpltypes_h)
+#define lpltypes_h
 
-
-#if !defined(LPEG_DEBUG)
-#define NDEBUG
-#endif
 
 #include <assert.h>
 #include <limits.h>
@@ -19,11 +15,11 @@
 #include "lua.h"
 
 
-#define VERSION         "1.0.1"
+#define VERSION         "1.6.1"
 
 
-#define PATTERN_T	"lpeg-pattern"
-#define MAXSTACKIDX	"lpeg-maxstack"
+#define PATTERN_T	"lpeglabel-pattern"
+#define MAXSTACKIDX	"lpeglabel-maxstack"
 
 
 /*
@@ -39,7 +35,9 @@
 #define lua_rawlen		lua_objlen
 
 #define luaL_setfuncs(L,f,n)	luaL_register(L,NULL,f)
-#define luaL_newlib(L,f)	luaL_register(L,"lpeg",f)
+#define luaL_newlib(L,f)	luaL_register(L,"lpeglabel",f)
+
+typedef size_t lua_Unsigned;
 
 #endif
 
@@ -55,9 +53,9 @@
 #endif
 
 
-/* maximum number of rules in a grammar (limited by 'unsigned char') */
+/* maximum number of rules in a grammar (limited by 'unsigned short') */
 #if !defined(MAXRULES)
-#define MAXRULES        250
+#define MAXRULES        1000
 #endif
 
 
@@ -145,6 +143,10 @@ typedef struct Charset {
 #define testchar(st,c)	(((int)(st)[((c) >> 3)] & (1 << ((c) & 7))))
 
 /* labeled failure begin */
+#if !defined(LUAI_FUNC)
+#define LUAI_FUNC    extern
+#endif
+
 #define LFAIL 0
 
 /* update the farthest failure */

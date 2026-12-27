@@ -1,12 +1,12 @@
 /*
-** $Id: lpcap.h,v 1.3 2016/09/13 17:45:58 roberto Exp $
+** $Id: lplcap.h $
 */
 
-#if !defined(lpcap_h)
-#define lpcap_h
+#if !defined(lplcap_h)
+#define lplcap_h
 
 
-#include "lptypes.h"
+#include "lpltypes.h"
 
 
 /* kinds of captures */
@@ -44,12 +44,13 @@ typedef struct CapState {
   int ptop;  /* index of last argument to 'match' */
   const char *s;  /* original string */
   int valuecached;  /* value stored in cache slot */
+  int reclevel;  /* recursion level */
 } CapState;
 
 
-int runtimecap (CapState *cs, Capture *close, const char *s, int *rem);
-int getcaptures (lua_State *L, const char *s, const char *r, int ptop);
-int finddyncap (Capture *cap, Capture *last);
+LUAI_FUNC int runtimecap (CapState *cs, Capture *close, const char *s, int *rem);
+LUAI_FUNC int getcaptures (lua_State *L, const char *s, const char *r, int ptop);
+LUAI_FUNC int finddyncap (Capture *cap, Capture *last);
 
 #endif
 

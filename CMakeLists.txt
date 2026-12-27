@@ -23,16 +23,16 @@ INCLUDE_DIRECTORIES("${LUA_INCDIR}")
 LINK_DIRECTORIES("${LUA_LIBDIR}")
 
 SET(src 
-  "${CMAKE_CURRENT_SOURCE_DIR}/lpvm.c"
-  "${CMAKE_CURRENT_SOURCE_DIR}/lpvm.h" 
-  "${CMAKE_CURRENT_SOURCE_DIR}/lpcap.c"
-  "${CMAKE_CURRENT_SOURCE_DIR}/lpcap.h" 
-  "${CMAKE_CURRENT_SOURCE_DIR}/lptree.c"
-  "${CMAKE_CURRENT_SOURCE_DIR}/lptree.h" 
-  "${CMAKE_CURRENT_SOURCE_DIR}/lpcode.c"
-  "${CMAKE_CURRENT_SOURCE_DIR}/lpcode.h" 
-  "${CMAKE_CURRENT_SOURCE_DIR}/lpprint.c"
-  "${CMAKE_CURRENT_SOURCE_DIR}/lpprint.h" 
+  "${CMAKE_CURRENT_SOURCE_DIR}/lplvm.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/lplvm.h" 
+  "${CMAKE_CURRENT_SOURCE_DIR}/lplcap.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/lplcap.h" 
+  "${CMAKE_CURRENT_SOURCE_DIR}/lpltree.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/lpltree.h" 
+  "${CMAKE_CURRENT_SOURCE_DIR}/lplcode.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/lplcode.h" 
+  "${CMAKE_CURRENT_SOURCE_DIR}/lplprint.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/lplprint.h" 
   )
 
 SET(luasrc 
